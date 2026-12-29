@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://premier-league-analysis-portal.onrender.com/api/:path*"
+    }
+  ]
+}
