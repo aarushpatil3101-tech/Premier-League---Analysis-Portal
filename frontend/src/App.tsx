@@ -15,6 +15,7 @@ const competitions: Record<string, string> = {
   GB1: "Premier League", FAC: "FA Cup", CGB: "League Cup",
   CL: "Champions League", EL: "Europa League", ES1: "La Liga",
   IT1: "Serie A", L1: "Bundesliga", FR1: "Ligue 1",
+    FIWC: "World Cup", GBCS: "Community Shield",
 };
 
 const euros = (v: number) => `€${(v / 1_000_000).toFixed(1)}m`;
