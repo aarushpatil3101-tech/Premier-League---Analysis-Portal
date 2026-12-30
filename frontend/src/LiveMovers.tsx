@@ -30,7 +30,8 @@ export default function LiveMovers({ onSelect }: { onSelect: (id: number) => voi
     <>
       <h4>{title}</h4>
       {rows.map((r) => (
-        <button key={r.id} onClick={() => onSelect(r.id)}>
+        <button key={r.id} className={r.changeEur > 0 ? "up" : "down"}
+          onClick={() => onSelect(r.id)}>
           {r.name} · {r.team} · {euros(r.liveEur)} (
           {r.changeEur > 0 ? "▲" : "▼"} {euros(Math.abs(r.changeEur))})
         </button>

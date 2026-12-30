@@ -189,7 +189,7 @@ app.get("/api/live/movers", async (_req, res) => {
       score = (2 * score + now.total_points - points.get(p.element_type)!) / 3;
     }
     const change = Math.max(-0.15, Math.min(0.15, score * 0.03));
-    return [{ id: player.id, name: player.name, team: player.currentTeam,
+    return [{ id: player.id, name: p.web_name, team: player.currentTeam,
       liveEur: Math.round(base * (1 + change)),
       changeEur: Math.round(base * change) }];
   }).sort((a, b) => b.changeEur - a.changeEur);
