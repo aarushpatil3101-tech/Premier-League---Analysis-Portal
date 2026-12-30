@@ -88,8 +88,17 @@ app.get("/api/players/:id/current", async (req, res) => {
 });
 
 app.get("/api/value-gaps", async (_req, res) => {
+  const played = await prisma.appearance.groupBy({
+    by: ["playerId"],
+    where: { date: { gte: new Date("2025-07-01") } },
+    _sum: { minutes: true },
+  });
+  const enough = played
+    .filter((p) => (p._sum.minutes ?? 0) >= 900)
+    .map((p) => p.playerId);
+
   const predictions = await prisma.prediction.findMany({
-    where: { listedEur: { gte: 10_000_000 } },
+    where: { listedEur: { gte: 10_000_000 }, playerId: { in: enough } },
     include: { player: true },
   });
   const rows = predictions

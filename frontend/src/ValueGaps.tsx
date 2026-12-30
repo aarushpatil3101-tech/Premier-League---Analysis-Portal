@@ -33,7 +33,7 @@ export default function ValueGaps({ onSelect }: { onSelect: (id: number) => void
     <section>
       {list("Model rates higher (possibly undervalued)", data.higher)}
       {list("Model rates lower (possibly overvalued)", data.lower)}
-      <small>Players listed at €10m or more, using mid-2026 values.</small>
+      <small>Players listed at €10m or more with at least 900 minutes in 2025/26.</small>
     </section>
   );
 }
