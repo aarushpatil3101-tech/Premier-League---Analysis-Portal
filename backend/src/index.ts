@@ -114,3 +114,42 @@ app.get("/api/value-gaps", async (_req, res) => {
     lower: rows.filter((r) => r.gap < 0).slice(-10).reverse(),
   });
 });
+
+app.get("/api/clubs", async (_req, res) => {
+  const players = await prisma.player.findMany({
+    include: { valuations: { orderBy: { date: "desc" }, take: 1 } },
+  });
+  const teams = [...new Set(players.map((p) => p.currentTeam ?? "Unknown"))];
+
+  const clubs = teams.map((team) => {
+    const squad = players
+      .filter((p) => (p.currentTeam ?? "Unknown") === team)
+      .map((p) => ({
+        id: p.id, name: p.name, position: p.position ?? "Unknown",
+        value: p.valuations[0]?.valueEur ?? 0,
+        age: p.birthDate
+          ? (Date.now() - p.birthDate.getTime()) / (365.25 * 86_400_000)
+          : null,
+      }))
+      .sort((a, b) => b.value - a.value);
+
+    const ages = squad.flatMap((p) => (p.age === null ? [] : [p.age]));
+    const positions = ["Goalkeeper", "Defender", "Midfield", "Attack"].map((name) => {
+      const group = squad.filter((p) => p.position === name);
+      return { name, players: group.length,
+        value: group.reduce((sum, p) => sum + p.value, 0) };
+    });
+
+    return {
+      team,
+      total: squad.reduce((sum, p) => sum + p.value, 0),
+      players: squad.length,
+      valued: squad.filter((p) => p.value > 0).length,
+      averageAge: ages.length ? ages.reduce((a, b) => a + b, 0) / ages.length : null,
+      positions,
+      top: squad.slice(0, 5),
+    };
+  });
+
+  res.json(clubs.sort((a, b) => b.total - a.total));
+});
