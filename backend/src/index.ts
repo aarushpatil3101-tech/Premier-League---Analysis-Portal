@@ -86,3 +86,22 @@ app.get("/api/players/:id/current", async (req, res) => {
     redCards: live.red_cards, news: live.news,
   });
 });
+
+app.get("/api/value-gaps", async (_req, res) => {
+  const predictions = await prisma.prediction.findMany({
+    where: { listedEur: { gte: 10_000_000 } },
+    include: { player: true },
+  });
+  const rows = predictions
+    .map((p) => ({
+      id: p.playerId, name: p.player.name, team: p.player.currentTeam,
+      estimateEur: p.estimateEur, listedEur: p.listedEur,
+      gap: Math.round((p.estimateEur / p.listedEur - 1) * 100),
+    }))
+    .sort((a, b) => b.gap - a.gap);
+
+  res.json({
+    higher: rows.filter((r) => r.gap > 0).slice(0, 10),
+    lower: rows.filter((r) => r.gap < 0).slice(-10).reverse(),
+  });
+});

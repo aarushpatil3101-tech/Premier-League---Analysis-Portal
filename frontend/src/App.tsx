@@ -1,3 +1,4 @@
+import ValueGaps from "./ValueGaps";
 import CurrentSeason from "./CurrentSeason";
 import { useEffect, useState } from "react";
 
@@ -66,7 +67,8 @@ function App() {
           {p.name} · {p.currentTeam}
         </button>
       ))}
-
+      {!player && search.trim().length < 2 && <ValueGaps onSelect={open} />}
+      {player && <button onClick={() => setPlayer(null)}>← Back</button>}
       {player && (
         <section>
           <h2>{player.name}</h2>
