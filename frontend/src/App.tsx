@@ -2,6 +2,7 @@ import { useState } from "react";
 import Home from "./Home";
 import CurrentSeason from "./CurrentSeason";
 import { Tile, Money, useApi, euros } from "./ui";
+import Method from "./Method";
 import { useAccount, AccountPanel, FollowButton } from "./account";
 import type { Account } from "./account";
 
@@ -70,19 +71,22 @@ function Results({ query, onSelect }: { query: string; onSelect: (id: number) =>
 export default function App() {
   const [search, setSearch] = useState("");
   const [id, setId] = useState<number | null>(null);
-  const open = (next: number) => { setPanel(false); setId(next); window.scrollTo(0, 0); };
+  const open = (next: number) => { setPanel(false); setMethod(false); setId(next); window.scrollTo(0, 0); };
   const query = search.trim();
   const account = useAccount();
   const [panel, setPanel] = useState(false);
+  const [method, setMethod] = useState(false);
   return (
     <main>
       <nav className="glass">
-        <button onClick={() => { setId(null); setSearch(""); setPanel(false); }}><h1>PL Analysis Portal</h1></button>
+        <button onClick={() => { setId(null); setSearch(""); setPanel(false); setMethod(false); }}><h1>PL Analysis Portal</h1></button>
         <input value={search} placeholder="Search a player" aria-label="Search a player"
-          onChange={(e) => { setSearch(e.target.value); setId(null); setPanel(false); }} />
-        <button onClick={() => setPanel(!panel)}>{account.email ? "Watchlist" : "Log in"}</button>
+          onChange={(e) => { setSearch(e.target.value); setId(null); setPanel(false); setMethod(false); }} />
+        <button onClick={() => { setMethod(true); setPanel(false); window.scrollTo(0, 0); }}>Method</button>
+        <button onClick={() => { setPanel(!panel); setMethod(false); }}>{account.email ? "Watchlist" : "Log in"}</button>
       </nav>
-      {panel ? <AccountPanel account={account} onSelect={open} />
+      {method ? <Method />
+        : panel ? <AccountPanel account={account} onSelect={open} />
         : id !== null ? <PlayerView key={id} id={id} account={account} />
         : query.length >= 2 ? <Results query={query} onSelect={open} />
         : <Home onSelect={open} />}
