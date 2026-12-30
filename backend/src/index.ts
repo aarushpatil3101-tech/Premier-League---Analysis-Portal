@@ -1,4 +1,4 @@
-import { getFplPlayers } from "./fpl.js";
+import { getFplPlayers, getGameweek } from "./fpl.js";
 import express from "express";
 import { prisma } from "./db.js";
 
@@ -156,4 +156,47 @@ app.get("/api/clubs", async (_req, res) => {
   });
 
   res.json(clubs.sort((a, b) => b.total - a.total));
+});
+app.get("/api/live/movers", async (_req, res) => {
+  const [fpl, week, players] = await Promise.all([
+    getFplPlayers(),
+    getGameweek(),
+    prisma.player.findMany({
+      include: { valuations: { orderBy: { date: "desc" }, take: 1 } },
+    }),
+  ]);
+
+  const average = (list: number[]) =>
+    list.reduce((a, b) => a + b, 0) / (list.length || 1);
+  const form = new Map<number, number>();
+  const points = new Map<number, number>();
+  for (const type of [1, 2, 3, 4]) {
+    const group = fpl.filter((p) => p.element_type === type);
+    form.set(type, average(group.map((p) => Number(p.form)).filter((f) => f > 0)));
+    points.set(type, average(group
+      .filter((p) => week.stats.get(p.id)?.minutes > 0)
+      .map((p) => week.stats.get(p.id).total_points)));
+  }
+
+  const rows = players.flatMap((player) => {
+    const p = fpl.find((x) => x.id === player.fplId);
+    const base = player.valuations[0]?.valueEur ?? 0;
+    if (!p || p.status === "u" || base < 5_000_000 || Number(p.form) <= 0) return [];
+
+    let score = Number(p.form) - form.get(p.element_type)!;
+    const now = week.stats.get(p.id);
+    if (now?.minutes > 0) {
+      score = (2 * score + now.total_points - points.get(p.element_type)!) / 3;
+    }
+    const change = Math.max(-0.15, Math.min(0.15, score * 0.03));
+    return [{ id: player.id, name: player.name, team: player.currentTeam,
+      liveEur: Math.round(base * (1 + change)),
+      changeEur: Math.round(base * change) }];
+  }).sort((a, b) => b.changeEur - a.changeEur);
+
+  res.json({
+    gameweek: week.number,
+    risers: rows.filter((r) => r.changeEur > 0).slice(0, 5),
+    fallers: rows.filter((r) => r.changeEur < 0).slice(-5).reverse(),
+  });
 });

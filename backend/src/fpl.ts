@@ -1,14 +1,26 @@
-let cache: { time: number; players: any[] } | null = null;
+const cache = new Map<string, { time: number; data: any }>();
 
-// Fetch from FPL at most once every 5 minutes
-export async function getFplPlayers() {
-  if (cache && Date.now() - cache.time < 5 * 60 * 1000) return cache.players;
-
-  const res = await fetch("https://fantasy.premierleague.com/api/bootstrap-static/",
+async function get(path: string) {
+  const hit = cache.get(path);
+  if (hit && Date.now() - hit.time < 60_000) return hit.data;
+  const res = await fetch(`https://fantasy.premierleague.com/api/${path}`,
     { headers: { "User-Agent": "Mozilla/5.0" } });
   if (!res.ok) throw new Error(`FPL returned ${res.status}`);
+  const data = await res.json();
+  cache.set(path, { time: Date.now(), data });
+  return data;
+}
 
-  const data = (await res.json()) as { elements: any[] };
-  cache = { time: Date.now(), players: data.elements };
-  return cache.players;
+export async function getFplPlayers(): Promise<any[]> {
+  return (await get("bootstrap-static/")).elements;
+}
+
+export async function getGameweek() {
+  const boot = await get("bootstrap-static/");
+  const current = boot.events.find((e: any) => e.is_current);
+  const live: any[] = current
+    ? (await get(`event/${current.id}/live/`)).elements
+    : [];
+  return { number: current?.id ?? null,
+    stats: new Map<number, any>(live.map((e) => [e.id, e.stats])) };
 }
