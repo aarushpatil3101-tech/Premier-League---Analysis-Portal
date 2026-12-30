@@ -1,6 +1,57 @@
-body { font-family: system-ui, sans-serif; margin: 0; }
-main { max-width: 700px; margin: 0 auto; padding: 16px; }
-input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; }
-button { display: block; width: 100%; text-align: left; padding: 10px; margin-top: 6px; }
-table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
-th, td { text-align: left; padding: 6px; border-bottom: 1px solid #ddd; }
+@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap");
+
+:root {
+  color-scheme: light;
+  --pitch: #0f3d2e; --chalk: #f6f8f5; --ink: #14211c; --line: #d5ddd7;
+  --rise: #12703f; --fall: #b3261e; --card: #f2c230;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--chalk); color: var(--ink);
+  font: 16px/1.5 Barlow, system-ui, sans-serif; overflow-x: hidden;
+}
+main { max-width: 720px; margin: 0 auto; padding: 0 16px 48px; }
+
+h1, h2, h3, h4 { font-family: "Barlow Condensed", sans-serif; line-height: 1.1; }
+h1 {
+  margin: 0 0 20px; padding: 40px 0; font-size: 48px; color: white;
+  text-align: center;
+  background: radial-gradient(circle, transparent 62px,
+    #ffffff40 63px 65px, transparent 66px), var(--pitch);
+  box-shadow: 0 0 0 100vmax var(--pitch); clip-path: inset(0 -100vmax);
+  border-bottom: 4px solid var(--card);
+}
+h2 { font-size: 40px; margin: 16px 0 4px; }
+h3 { font-size: 28px; margin: 36px 0 10px; padding-bottom: 6px;
+  border-bottom: 3px solid var(--pitch); }
+h4 { font-size: 20px; margin: 18px 0 4px; }
+small { color: #52625a; }
+
+input {
+  width: 100%; padding: 14px 16px; font: inherit; font-size: 18px;
+  border: 2px solid var(--pitch); border-radius: 6px; background: white;
+}
+button {
+  display: block; width: 100%; padding: 11px 12px; text-align: left;
+  font: inherit; color: inherit; background: white; cursor: pointer;
+  border: 0; border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+button:hover { background: #e9f1ec; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--card); }
+button.up { border-left: 4px solid var(--rise); }
+button.down { border-left: 4px solid var(--fall); }
+section > button:first-child {
+  width: auto; margin-top: 8px; border: 1px solid var(--line); border-radius: 6px;
+}
+
+table {
+  display: block; overflow-x: auto; width: 100%; background: white;
+  border-collapse: collapse; font-variant-numeric: tabular-nums;
+}
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+th { background: var(--pitch); color: white; font-weight: 600; }
+
+@media (max-width: 500px) {
+  h1 { font-size: 36px; padding: 28px 0; }
+}
