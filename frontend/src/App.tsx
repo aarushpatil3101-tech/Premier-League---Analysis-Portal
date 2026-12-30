@@ -85,17 +85,6 @@ function App() {
                 than 34% away from the listed value.</small>
             </p>
           )}
-                    {player.prediction && (
-            <p>
-              Model estimate:{" "}
-              <strong>{euros(player.prediction.estimateEur)}</strong> vs listed{" "}
-              {euros(player.prediction.listedEur)} (
-              {player.prediction.date.slice(0, 10)})
-              <br />
-              <small>An estimate only. In testing, half of estimates were more
-                than 34% away from the listed value.</small>
-            </p>
-          )}
           <CurrentSeason key={player.id} id={player.id} />
           <h3>Season stats</h3>
           <table>
