@@ -5,6 +5,7 @@ type Player = { id: number; name: string; position: string | null;
   currentTeam: string | null; birthDate: string | null };
 
 type Detail = Player & {
+  prediction: { date: string; estimateEur: number; listedEur: number } | null;
   valuations: { date: string; valueEur: number }[];
   transfers: { id: number; date: string; fromClub: string; toClub: string;
     feeEur: number | null }[];
@@ -73,6 +74,28 @@ function App() {
             {player.birthDate?.slice(0, 10) ?? "unknown"}</p>
           {latest && <p>Listed value: <strong>{euros(latest.valueEur)}</strong>{" "}
             (as of {latest.date.slice(0, 10)})</p>}
+                    {player.prediction && (
+            <p>
+              Model estimate:{" "}
+              <strong>{euros(player.prediction.estimateEur)}</strong> vs listed{" "}
+              {euros(player.prediction.listedEur)} (
+              {player.prediction.date.slice(0, 10)})
+              <br />
+              <small>An estimate only. In testing, half of estimates were more
+                than 34% away from the listed value.</small>
+            </p>
+          )}
+                    {player.prediction && (
+            <p>
+              Model estimate:{" "}
+              <strong>{euros(player.prediction.estimateEur)}</strong> vs listed{" "}
+              {euros(player.prediction.listedEur)} (
+              {player.prediction.date.slice(0, 10)})
+              <br />
+              <small>An estimate only. In testing, half of estimates were more
+                than 34% away from the listed value.</small>
+            </p>
+          )}
           <CurrentSeason key={player.id} id={player.id} />
           <h3>Season stats</h3>
           <table>

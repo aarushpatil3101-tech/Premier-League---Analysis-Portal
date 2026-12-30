@@ -28,6 +28,7 @@ model Player {
   appearances  Appearance[]
   valuations   Valuation[]
   transfers    Transfer[]
+  prediction   Prediction?
 }
 
 model Appearance {
@@ -65,4 +66,12 @@ model Transfer {
   feeEur   Int?
 
   @@index([playerId])
+}
+
+model Prediction {
+  player      Player   @relation(fields: [playerId], references: [id])
+  playerId    Int      @id
+  date        DateTime
+  estimateEur Int
+  listedEur   Int
 }

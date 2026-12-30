@@ -32,6 +32,7 @@ app.get("/api/players/:id", async (req, res) => {
       appearances: true,
       valuations: { orderBy: { date: "asc" } },
       transfers: { orderBy: { date: "asc" } },
+      prediction: true,
     },
   });
   if (!player) {
