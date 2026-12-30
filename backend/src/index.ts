@@ -116,7 +116,11 @@ app.get("/api/value-gaps", async (_req, res) => {
 });
 
 app.get("/api/clubs", async (_req, res) => {
+  const gone = (await getFplPlayers())
+    .filter((p) => p.status === "u")
+    .map((p) => p.id);
   const players = await prisma.player.findMany({
+    where: { fplId: { notIn: gone } },
     include: { valuations: { orderBy: { date: "desc" }, take: 1 } },
   });
   const teams = [...new Set(players.map((p) => p.currentTeam ?? "Unknown"))];
