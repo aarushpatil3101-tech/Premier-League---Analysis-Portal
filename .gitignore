@@ -159,3 +159,8 @@ vite.config.ts.timestamp-*
 model/data/
 .venv/
 __pycache__/
+
+backend/.agents/
+backend/.claude/
+backend/.windsurf/
+backend/skills-lock.json
