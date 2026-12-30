@@ -2,6 +2,8 @@ import { useState } from "react";
 import Home from "./Home";
 import CurrentSeason from "./CurrentSeason";
 import { Tile, Money, useApi, euros } from "./ui";
+import { useAccount, AccountPanel, FollowButton } from "./account";
+import type { Account } from "./account";
 
 type Player = { id: number; name: string; position: string | null; currentTeam: string | null };
 type Detail = Player & {
@@ -13,14 +15,14 @@ type Detail = Player & {
 const names: Record<string, string> = { GB1: "Premier League", FAC: "FA Cup", CGB: "League Cup", CL: "Champions League",
   EL: "Europa League", ES1: "La Liga", IT1: "Serie A", L1: "Bundesliga", FR1: "Ligue 1", FIWC: "World Cup", GBCS: "Community Shield" };
 
-function PlayerView({ id }: { id: number }) {
+function PlayerView({ id, account }: { id: number; account: Account }) {
   const p = useApi<Detail>(`/api/players/${id}`);
   if (!p) return <p>Loading player...</p>;
   const latest = p.valuations.at(-1);
   const top = Math.max(...p.valuations.map((v) => v.valueEur), 1);
   return (
     <div className="grid">
-      <Tile className="w12"><h2>{p.name}</h2><small>{p.currentTeam}, {p.position}</small></Tile>
+      <Tile className="w12"><h2>{p.name}</h2><small>{p.currentTeam}, {p.position}</small><div style={{ marginTop: 12 }}><FollowButton account={account} id={id} /></div></Tile>
       {latest && <Tile className="w4"><h3>Listed value</h3><Money value={latest.valueEur} /><small>{latest.date.slice(0, 10)}</small></Tile>}
       {p.prediction && <Tile className="w4"><h3>Model estimate</h3><Money value={p.prediction.estimateEur} />
         <small>Half of test estimates were over 34% off.</small></Tile>}
@@ -68,16 +70,20 @@ function Results({ query, onSelect }: { query: string; onSelect: (id: number) =>
 export default function App() {
   const [search, setSearch] = useState("");
   const [id, setId] = useState<number | null>(null);
-  const open = (next: number) => { setId(next); window.scrollTo(0, 0); };
+  const open = (next: number) => { setPanel(false); setId(next); window.scrollTo(0, 0); };
   const query = search.trim();
+  const account = useAccount();
+  const [panel, setPanel] = useState(false);
   return (
     <main>
       <nav className="glass">
-        <button onClick={() => { setId(null); setSearch(""); }}><h1>PL Analysis Portal</h1></button>
+        <button onClick={() => { setId(null); setSearch(""); setPanel(false); }}><h1>PL Analysis Portal</h1></button>
         <input value={search} placeholder="Search a player" aria-label="Search a player"
-          onChange={(e) => { setSearch(e.target.value); setId(null); }} />
+          onChange={(e) => { setSearch(e.target.value); setId(null); setPanel(false); }} />
+        <button onClick={() => setPanel(!panel)}>{account.email ? "Watchlist" : "Log in"}</button>
       </nav>
-      {id !== null ? <PlayerView key={id} id={id} />
+      {panel ? <AccountPanel account={account} onSelect={open} />
+        : id !== null ? <PlayerView key={id} id={id} account={account} />
         : query.length >= 2 ? <Results query={query} onSelect={open} />
         : <Home onSelect={open} />}
     </main>

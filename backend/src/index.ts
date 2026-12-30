@@ -1,3 +1,4 @@
+import { account } from "./auth.js";
 import { getFplPlayers, getGameweek } from "./fpl.js";
 import express from "express";
 import { prisma } from "./db.js";
@@ -200,3 +201,5 @@ app.get("/api/live/movers", async (_req, res) => {
     fallers: rows.filter((r) => r.changeEur < 0).slice(-5).reverse(),
   });
 });
+
+app.use("/api", account);
