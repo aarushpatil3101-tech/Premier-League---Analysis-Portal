@@ -1,3 +1,4 @@
+import CurrentSeason from "./CurrentSeason";
 import { useEffect, useState } from "react";
 
 type Player = { id: number; name: string; position: string | null;
@@ -72,7 +73,7 @@ function App() {
             {player.birthDate?.slice(0, 10) ?? "unknown"}</p>
           {latest && <p>Listed value: <strong>{euros(latest.valueEur)}</strong>{" "}
             (as of {latest.date.slice(0, 10)})</p>}
-
+          <CurrentSeason key={player.id} id={player.id} />
           <h3>Season stats</h3>
           <table>
             <thead><tr><th>Season</th><th>Competition</th><th>Games</th>

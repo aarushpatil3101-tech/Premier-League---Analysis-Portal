@@ -1,3 +1,4 @@
+import { getFplPlayers } from "./fpl.js";
 import express from "express";
 import { prisma } from "./db.js";
 
@@ -64,4 +65,23 @@ app.get("/api/players/:id", async (req, res) => {
 
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
+});
+
+app.get("/api/players/:id/current", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ error: "Invalid player id" });
+    return;
+  }
+  const player = await prisma.player.findUnique({ where: { id } });
+  const live = (await getFplPlayers()).find((p) => p.id === player?.fplId);
+  if (!live) {
+    res.status(404).json({ error: "No current data" });
+    return;
+  }
+  res.json({
+    starts: live.starts, minutes: live.minutes, goals: live.goals_scored,
+    assists: live.assists, yellowCards: live.yellow_cards,
+    redCards: live.red_cards, news: live.news,
+  });
 });
