@@ -1,7 +1,8 @@
+import { useEffect, useState } from "react";
+import LiveMovers from "./LiveMovers";
 import Clubs from "./Clubs";
 import ValueGaps from "./ValueGaps";
 import CurrentSeason from "./CurrentSeason";
-import { useEffect, useState } from "react";
 
 type Player = { id: number; name: string; position: string | null;
   currentTeam: string | null; birthDate: string | null };
@@ -19,7 +20,7 @@ const competitions: Record<string, string> = {
   GB1: "Premier League", FAC: "FA Cup", CGB: "League Cup",
   CL: "Champions League", EL: "Europa League", ES1: "La Liga",
   IT1: "Serie A", L1: "Bundesliga", FR1: "Ligue 1",
-    FIWC: "World Cup", GBCS: "Community Shield",
+  FIWC: "World Cup", GBCS: "Community Shield",
 };
 
 const euros = (v: number) => `€${(v / 1_000_000).toFixed(1)}m`;
@@ -47,10 +48,14 @@ function App() {
   function open(id: number) {
     fetch(`/api/players/${id}`)
       .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then(setPlayer)
+      .then((data: Detail) => {
+        setPlayer(data);
+        window.scrollTo(0, 0);
+      })
       .catch(() => setMessage("Could not load that player."));
   }
 
+  const home = !player && search.trim().length < 2;
   const latest = player?.valuations.at(-1);
 
   return (
@@ -68,28 +73,32 @@ function App() {
           {p.name} · {p.currentTeam}
         </button>
       ))}
-      {!player && search.trim().length < 2 && <Clubs onSelect={open} />}
-      {!player && search.trim().length < 2 && <ValueGaps onSelect={open} />}
-      {player && <button onClick={() => setPlayer(null)}>← Back</button>}
+
+      {home && <LiveMovers onSelect={open} />}
+      {home && <Clubs onSelect={open} />}
+      {home && <ValueGaps onSelect={open} />}
+
       {player && (
         <section>
+          <button onClick={() => setPlayer(null)}>← Back</button>
           <h2>{player.name}</h2>
           <p>{player.currentTeam} · {player.position} · Born{" "}
             {player.birthDate?.slice(0, 10) ?? "unknown"}</p>
           {latest && <p>Listed value: <strong>{euros(latest.valueEur)}</strong>{" "}
             (as of {latest.date.slice(0, 10)})</p>}
-                    {player.prediction && (
+          {player.prediction && (
             <p>
               Model estimate:{" "}
-              <strong>{euros(player.prediction.estimateEur)}</strong> vs listed{" "}
-              {euros(player.prediction.listedEur)} (
+              <strong>{euros(player.prediction.estimateEur)}</strong> (
               {player.prediction.date.slice(0, 10)})
               <br />
               <small>An estimate only. In testing, half of estimates were more
                 than 34% away from the listed value.</small>
             </p>
           )}
+
           <CurrentSeason key={player.id} id={player.id} />
+
           <h3>Season stats</h3>
           <table>
             <thead><tr><th>Season</th><th>Competition</th><th>Games</th>
