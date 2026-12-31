@@ -26,3 +26,4 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 th, td { padding: 7px; text-align: left; border-top: 1px solid #ffffff14; }
 th { color: var(--dim); font-weight: 500; } .scroll { overflow: auto; max-height: 420px; }
 @media (max-width: 820px) { .w8, .w6, .w4 { grid-column: span 12; } .pitch { height: 320px; } }
+nav.glass { background: #1a1012f2; }
