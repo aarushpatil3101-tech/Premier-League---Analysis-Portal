@@ -1,3 +1,4 @@
+import { formChange } from "./live.js";
 import { account } from "./auth.js";
 import { getFplPlayers, getGameweek } from "./fpl.js";
 import express from "express";
@@ -184,12 +185,9 @@ app.get("/api/live/movers", async (_req, res) => {
     const base = player.valuations[0]?.valueEur ?? 0;
     if (!p || p.status === "u" || base < 5_000_000 || Number(p.form) <= 0) return [];
 
-    let score = Number(p.form) - form.get(p.element_type)!;
     const now = week.stats.get(p.id);
-    if (now?.minutes > 0) {
-      score = (2 * score + now.total_points - points.get(p.element_type)!) / 3;
-    }
-    const change = Math.max(-0.15, Math.min(0.15, score * 0.03));
+    const change = formChange(Number(p.form) - form.get(p.element_type)!,
+      now?.minutes > 0 ? now.total_points - points.get(p.element_type)! : null);
     return [{ id: player.id, name: p.web_name, team: player.currentTeam,
       liveEur: Math.round(base * (1 + change)),
       changeEur: Math.round(base * change) }];
